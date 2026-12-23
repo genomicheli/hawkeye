@@ -40,10 +40,15 @@ function travelTransform(faceRect, logoRect) {
   return `translate(${dx}px, ${dy}px) scale(${scale})`;
 }
 
+function clearPending(doc) {
+  if (doc.documentElement) doc.documentElement.classList.remove("intro-pending");
+}
+
 export function playIntro(env) {
   const alreadyPlayed = safeGet(env.sessionStore, INTRO_PLAYED_KEY) === "1";
   const mode = decideIntroMode({ reducedMotion: env.reducedMotion, alreadyPlayed });
   if (mode === "skip") {
+    clearPending(env.document);
     return { variant: null, mode, skip() {}, done: Promise.resolve() };
   }
 
@@ -58,9 +63,11 @@ export function playIntro(env) {
   const overlay = doc.createElement("div");
   overlay.classList.add("intro-overlay");
   overlay.classList.add(mode === "static" ? "is-static" : `intro-${variant}`);
+  overlay.setAttribute("aria-hidden", "true");
   overlay.innerHTML = introSymbolsSvg() + introStageMarkup(variant || "arrows");
   doc.body.classList.add("intro-active");
   doc.body.appendChild(overlay);
+  clearPending(doc);
 
   let resolveDone;
   const done = new Promise((resolve) => {

@@ -53,15 +53,21 @@ function fakeEl(tag = "div") {
       this.removed += 1;
     },
     getBoundingClientRect: () => ({ left: 100, top: 100, width: 200, height: 200 }),
-    setAttribute: () => {},
+    attrs: {},
+    setAttribute(name, value) {
+      this.attrs[name] = value;
+    },
     face: { style: {}, getBoundingClientRect: () => ({ left: 400, top: 300, width: 200, height: 200 }) },
   };
 }
 
 function fakeEnv(over = {}) {
   const body = fakeEl("body");
+  const documentElement = fakeEl("html");
+  documentElement.classList.add("intro-pending");
   const documentRef = {
     body,
+    documentElement,
     createElement: (tag) => fakeEl(tag),
     addEventListener: () => {},
     removeEventListener: () => {},
@@ -194,4 +200,29 @@ test("controller never touches the network or app state", () => {
   const src = readFileSync(new URL("../../frontend/modules/intro.js", import.meta.url), "utf8");
   assert.ok(!src.includes("fetch("));
   assert.ok(!src.includes("EventSource"));
+});
+
+test("overlay is hidden from assistive technology", () => {
+  const { env, body } = fakeEnv();
+  playIntro(env);
+  assert.equal(body.children[0].attrs["aria-hidden"], "true");
+});
+
+test("intro-pending is cleared once the overlay is mounted, in every mode", () => {
+  for (const over of [{}, { reducedMotion: true }, { sessionStore: fakeStore({ [INTRO_PLAYED_KEY]: "1" }) }]) {
+    const { env, documentRef } = fakeEnv(over);
+    playIntro(env);
+    assert.ok(!documentRef.documentElement.classList.contains("intro-pending"));
+  }
+});
+
+test("boot script hides the page only until the intro starts, with a safety timeout", () => {
+  const boot = readFileSync(new URL("../../frontend/intro-boot.js", import.meta.url), "utf8");
+  const index = readFileSync(new URL("../../frontend/index.html", import.meta.url), "utf8");
+  const stylesheet = readFileSync(new URL("../../frontend/intro.css", import.meta.url), "utf8");
+  assert.ok(boot.includes(INTRO_PLAYED_KEY));
+  assert.ok(boot.includes("intro-pending"));
+  assert.ok(/setTimeout\(/.test(boot));
+  assert.ok(index.includes('src="/static/intro-boot.js"'));
+  assert.ok(stylesheet.includes("html.intro-pending body"));
 });

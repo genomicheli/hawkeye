@@ -5,6 +5,15 @@
   --intro-handoff: 450ms;
 }
 
+/* Set by intro-boot.js before first paint; cleared by playIntro (or after 3s as a safety net). */
+html.intro-pending {
+  background: #6b238f;
+}
+
+html.intro-pending body {
+  visibility: hidden;
+}
+
 body.intro-active {
   overflow: hidden;
 }
