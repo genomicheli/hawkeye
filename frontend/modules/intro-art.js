@@ -59,11 +59,40 @@ function arrowsContent() {
   return `<g class="ia-art">${BULLSEYE_USE}${arrows}</g>`;
 }
 
-/** Per-variant stage content (variants B and C extend this map). */
+/** Variant B: six faint project rows, a sweeping reticle and the bullseye closing in. */
+function hawkEyeContent() {
+  const rows = Array.from({ length: 6 }, (_, i) => {
+    return `<rect class="ib-row ib-row-${i + 1}" x="40" y="${60 + i * 50}" width="320" height="18" rx="2" fill="${INTRO_COLORS.paper}"/>`;
+  }).join("");
+  const ticks = [
+    [0, -38, 0, -28],
+    [0, 28, 0, 38],
+    [-38, 0, -28, 0],
+    [28, 0, 38, 0],
+  ]
+    .map(([x1, y1, x2, y2]) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`)
+    .join("");
+  const reticle =
+    `<g class="ib-reticle" fill="none" stroke="${INTRO_COLORS.paper}" stroke-width="3">` +
+    `<circle r="28"/>${ticks}</g>`;
+  return `<g class="ib-grid">${rows}</g><g class="ib-art">${BULLSEYE_USE}</g>${reticle}`;
+}
+
+/** Variant C: one arrow into the centre and a ripple from the impact. */
+function singleArrowContent() {
+  return (
+    `<g class="ic-art">${BULLSEYE_USE}` +
+    `<g class="ic-arrow" transform="translate(200 200)"><g class="ic-fly">` +
+    `<use href="#intro-arrow" x="-119" y="-10.7" width="120" height="21.4"/></g></g></g>` +
+    `<circle class="ic-ripple" cx="200" cy="200" r="10" fill="none" stroke="${INTRO_COLORS.paper}" stroke-width="4"/>`
+  );
+}
+
+/** Per-variant stage content. */
 const VARIANT_CONTENT = {
   arrows: arrowsContent,
-  "hawk-eye": () => BULLSEYE_USE,
-  "single-arrow": () => BULLSEYE_USE,
+  "hawk-eye": hawkEyeContent,
+  "single-arrow": singleArrowContent,
 };
 
 export function introStageMarkup(variant) {

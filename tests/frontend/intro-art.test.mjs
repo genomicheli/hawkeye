@@ -63,3 +63,29 @@ test("arrows keyframes and per-arrow selectors exist in intro.css", () => {
     assert.ok(css.includes(needle), needle);
   }
 });
+
+test("hawk-eye stage has six grid rows, one reticle and one bullseye", () => {
+  const html = introStageMarkup("hawk-eye");
+  assert.equal((html.match(/class="ib-row ib-row-[1-6]"/g) || []).length, 6);
+  assert.equal((html.match(/class="ib-reticle"/g) || []).length, 1);
+  assert.equal((html.match(/class="intro-bullseye"/g) || []).length, 1);
+});
+
+test("hawk-eye keyframes exist in intro.css", () => {
+  for (const needle of ["@keyframes ib-sweep", "@keyframes ib-lock", "@keyframes ib-close", "@keyframes ib-face"]) {
+    assert.ok(css.includes(needle), needle);
+  }
+});
+
+test("single-arrow stage has one arrow, one ripple and one bullseye", () => {
+  const html = introStageMarkup("single-arrow");
+  assert.equal((html.match(/class="ic-arrow"/g) || []).length, 1);
+  assert.equal((html.match(/class="ic-ripple"/g) || []).length, 1);
+  assert.equal((html.match(/class="intro-bullseye"/g) || []).length, 1);
+});
+
+test("single-arrow keyframes exist in intro.css", () => {
+  for (const needle of ["@keyframes ic-fly", "@keyframes ic-ripple", "@keyframes ic-face"]) {
+    assert.ok(css.includes(needle), needle);
+  }
+});

@@ -222,3 +222,175 @@ body.intro-active .brand-logo {
     opacity: 1;
   }
 }
+
+/* ---------- Variant B: hawk eye (1350ms play + handoff) ---------- */
+
+.intro-hawk-eye .ib-row {
+  opacity: 0.25;
+}
+
+.intro-hawk-eye .ib-row-4 {
+  opacity: 0.6;
+}
+
+.intro-hawk-eye .ib-grid {
+  animation: ib-grid-out 300ms linear 700ms both;
+}
+
+.intro-hawk-eye .ib-reticle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation:
+    ib-sweep 600ms linear 100ms both,
+    ib-lock 150ms var(--intro-ease) 700ms both,
+    ib-reticle-out 300ms linear 700ms both;
+}
+
+.intro-hawk-eye .ib-art {
+  animation: ib-art-out 250ms linear 1000ms both;
+}
+
+.intro-hawk-eye .intro-bullseye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ib-close 300ms var(--intro-ease) 700ms both;
+}
+
+.intro-hawk-eye .intro-face {
+  animation: ib-face 350ms var(--intro-ease) 1000ms both;
+}
+
+.intro-hawk-eye .intro-wordmark {
+  animation: ia-word 250ms linear 1100ms both;
+}
+
+/* Discrete jumps from the top-left towards the fourth row. */
+@keyframes ib-sweep {
+  0% {
+    translate: 60px 40px;
+    animation-timing-function: steps(1, end);
+  }
+  25% {
+    translate: 100px 100px;
+    animation-timing-function: steps(1, end);
+  }
+  50% {
+    translate: 150px 150px;
+    animation-timing-function: steps(1, end);
+  }
+  75% {
+    translate: 190px 200px;
+    animation-timing-function: steps(1, end);
+  }
+  100% {
+    translate: 200px 219px;
+  }
+}
+
+@keyframes ib-lock {
+  0%,
+  100% {
+    scale: 1;
+  }
+  50% {
+    scale: 1.15;
+  }
+}
+
+@keyframes ib-reticle-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes ib-grid-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes ib-close {
+  from {
+    opacity: 0;
+    scale: 1.35;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes ib-art-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes ib-face {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* ---------- Variant C: single arrow (450ms play + handoff) ---------- */
+
+.intro-single-arrow .ic-art {
+  animation: ib-art-out 150ms linear 300ms both;
+}
+
+.intro-single-arrow .ic-fly {
+  animation: ic-fly 250ms var(--intro-ease) both;
+}
+
+.intro-single-arrow .ic-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  vector-effect: non-scaling-stroke;
+  animation: ic-ripple 350ms var(--intro-ease) 250ms both;
+}
+
+.intro-single-arrow .intro-face {
+  animation: ic-face 150ms var(--intro-ease) 300ms both;
+}
+
+.intro-single-arrow .intro-wordmark {
+  animation: ia-word 100ms linear 340ms both;
+}
+
+@keyframes ic-fly {
+  from {
+    opacity: 0;
+    transform: translateX(-320px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes ic-ripple {
+  from {
+    opacity: 1;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 40;
+  }
+}
+
+@keyframes ic-face {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
