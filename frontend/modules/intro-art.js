@@ -41,11 +41,29 @@ export function introSymbolsSvg() {
   );
 }
 
-/** Per-variant stage content (variants A, B and C extend this map). */
+const BULLSEYE_USE = `<use class="intro-bullseye" href="#intro-bullseye" width="400" height="400"/>`;
+
+/** Variant A: tip positions (stage units) and approach angles of the three arrows. */
+const ARROWS_A = [
+  { tip: [200, 160], angle: -35 },
+  { tip: [236, 210], angle: 0 },
+  { tip: [170, 230], angle: 30 },
+];
+
+function arrowsContent() {
+  const arrows = ARROWS_A.map(
+    ({ tip, angle }, i) =>
+      `<g class="ia-arrow ia-arrow-${i + 1}" transform="translate(${tip[0]} ${tip[1]}) rotate(${angle})">` +
+      `<g class="ia-fly"><use href="#intro-arrow" x="-119" y="-10.7" width="120" height="21.4"/></g></g>`,
+  ).join("");
+  return `<g class="ia-art">${BULLSEYE_USE}${arrows}</g>`;
+}
+
+/** Per-variant stage content (variants B and C extend this map). */
 const VARIANT_CONTENT = {
-  arrows: () => `<use class="intro-bullseye" href="#intro-bullseye" width="400" height="400"/>`,
-  "hawk-eye": () => `<use class="intro-bullseye" href="#intro-bullseye" width="400" height="400"/>`,
-  "single-arrow": () => `<use class="intro-bullseye" href="#intro-bullseye" width="400" height="400"/>`,
+  arrows: arrowsContent,
+  "hawk-eye": () => BULLSEYE_USE,
+  "single-arrow": () => BULLSEYE_USE,
 };
 
 export function introStageMarkup(variant) {

@@ -51,3 +51,15 @@ test("markup has no inline script or handlers", () => {
     assert.ok(!/\son[a-z]+=/i.test(html));
   }
 });
+
+test("arrows stage has one bullseye and exactly three arrows", () => {
+  const html = introStageMarkup("arrows");
+  assert.equal((html.match(/class="intro-bullseye"/g) || []).length, 1);
+  assert.equal((html.match(/class="ia-arrow ia-arrow-[123]"/g) || []).length, 3);
+});
+
+test("arrows keyframes and per-arrow selectors exist in intro.css", () => {
+  for (const needle of ["@keyframes ia-fly", "@keyframes ia-shake", "@keyframes ia-face", ".intro-arrows .ia-arrow-3"]) {
+    assert.ok(css.includes(needle), needle);
+  }
+});

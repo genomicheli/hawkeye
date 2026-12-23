@@ -63,6 +63,20 @@ body.intro-active .brand-logo {
 }
 
 .intro-overlay.is-closing .intro-wordmark {
+  animation: none;
+  opacity: 0;
+  transition: opacity 150ms linear;
+}
+
+/* On close the face is always fully shown and the stage steps aside. */
+.intro-overlay.is-closing .intro-face {
+  animation: none;
+  opacity: 1;
+  scale: 1;
+}
+
+.intro-overlay.is-closing .intro-stage {
+  animation: none;
   opacity: 0;
   transition: opacity 150ms linear;
 }
@@ -75,4 +89,136 @@ body.intro-active .brand-logo {
 
 .intro-overlay.is-static .intro-stage {
   display: none;
+}
+
+/* ---------- Variant A: arrows and bullseye (2050ms play + handoff) ---------- */
+
+.intro-arrows .intro-stage {
+  animation: ia-shake 2050ms linear both;
+}
+
+.intro-arrows .ia-art {
+  animation: ia-art-out 250ms linear 1500ms both;
+}
+
+.intro-arrows .intro-bullseye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ia-pop 300ms var(--intro-ease) 100ms both;
+}
+
+.intro-arrows .ia-fly {
+  animation: ia-fly 250ms var(--intro-ease) both;
+}
+
+.intro-arrows .ia-arrow-1 .ia-fly {
+  animation-delay: 200ms;
+}
+
+.intro-arrows .ia-arrow-2 .ia-fly {
+  animation-delay: 550ms;
+}
+
+.intro-arrows .ia-arrow-3 .ia-fly {
+  animation-delay: 900ms;
+}
+
+.intro-arrows .intro-face {
+  animation: ia-face 350ms var(--intro-ease) 1550ms both;
+}
+
+.intro-arrows .intro-wordmark {
+  animation: ia-word 350ms linear 1650ms both;
+}
+
+@keyframes ia-pop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes ia-fly {
+  from {
+    opacity: 0;
+    transform: translateX(-320px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Impacts at 450, 800 and 1150ms of 2050ms; each shake lasts 120ms. */
+@keyframes ia-shake {
+  0%,
+  21.95% {
+    translate: 0 0;
+  }
+  23.4% {
+    translate: 3px -2px;
+  }
+  24.9% {
+    translate: -3px 2px;
+  }
+  27.8% {
+    translate: 0 0;
+  }
+  39.02% {
+    translate: 0 0;
+  }
+  40.5% {
+    translate: 3px 2px;
+  }
+  42% {
+    translate: -3px -2px;
+  }
+  44.9% {
+    translate: 0 0;
+  }
+  56.1% {
+    translate: 0 0;
+  }
+  57.6% {
+    translate: -3px 2px;
+  }
+  59.1% {
+    translate: 3px -2px;
+  }
+  62% {
+    translate: 0 0;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+
+@keyframes ia-art-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes ia-face {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes ia-word {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
