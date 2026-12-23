@@ -45,7 +45,7 @@ Dar identidad a la apertura de la app con una animación de marca: fondo morado,
 - Se descartó que dependa de la carga real.
 
 ## Decisiones mías (para revisar)
-- Aleatoria uniforme entre A, B y C, sin repetir la última (guardada en `sessionStorage`... no: en `localStorage` para que valga entre aperturas).
+- Aleatoria uniforme entre A, B y C, sin repetir la última (la última se guarda en `localStorage` para que valga entre aperturas).
 - Se muestra una vez por apertura de la app, no al recargar ni al volver a la pestaña (marca en `sessionStorage`).
 - Sin ajuste de usuario para apagarla; si cansa, se agrega después un interruptor en Entorno.
 - La cara se sirve desde el PNG existente; si se ve blanda se puede regenerar a mayor resolución más adelante.
