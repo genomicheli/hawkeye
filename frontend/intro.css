@@ -1,0 +1,78 @@
+/* Intro animation: shared art system. Palette: purple #6B238F, paper #F7F6F2, ink #141517. Flat. */
+
+:root {
+  --intro-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --intro-handoff: 450ms;
+}
+
+body.intro-active {
+  overflow: hidden;
+}
+
+body.intro-active .brand-logo {
+  visibility: hidden;
+}
+
+.intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: #6b238f;
+  transition: background-color var(--intro-handoff) var(--intro-ease);
+}
+
+.intro-overlay.is-closing {
+  background-color: transparent;
+  pointer-events: none;
+}
+
+.intro-symbols {
+  position: absolute;
+}
+
+.intro-stage {
+  grid-area: 1 / 1;
+  width: min(70vmin, 400px);
+  height: min(70vmin, 400px);
+  overflow: visible;
+}
+
+.intro-face {
+  grid-area: 1 / 1;
+  width: min(40vmin, 200px);
+  height: auto;
+  opacity: 0;
+  transform-origin: center;
+}
+
+.intro-overlay.is-closing .intro-face {
+  transition: transform var(--intro-handoff) var(--intro-ease);
+}
+
+.intro-wordmark {
+  grid-area: 1 / 1;
+  align-self: end;
+  margin: 0 0 14vh;
+  font-family: "Newsreader", Georgia, "Times New Roman", serif;
+  font-size: clamp(1.25rem, 4vmin, 2rem);
+  letter-spacing: 0.18em;
+  color: #f7f6f2;
+  opacity: 0;
+}
+
+.intro-overlay.is-closing .intro-wordmark {
+  opacity: 0;
+  transition: opacity 150ms linear;
+}
+
+/* Reduced motion: only the logo on purple, no movement. */
+.intro-overlay.is-static .intro-face,
+.intro-overlay.is-static .intro-wordmark {
+  opacity: 1;
+}
+
+.intro-overlay.is-static .intro-stage {
+  display: none;
+}
