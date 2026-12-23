@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import os
 import tarfile
 import threading
 import zipfile
@@ -540,7 +541,7 @@ def test_health_and_version_endpoints_and_launcher_command(tmp_path: Path):
     inst = tmp_path / "launcher-inst"
     vdir = inst / "versions" / "2.0.0"
     vdir.mkdir(parents=True)
-    core_file = vdir / "hawkeye-core"
+    core_file = vdir / ("HawkeyeCore.exe" if os.name == "nt" else "hawkeye-core")
     core_file.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
     mgr = UpdateManager(
         install_root=inst,
