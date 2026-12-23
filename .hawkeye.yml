@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=./docs/hawkeye.schema.json
+version: 2
+name: hawkeye
+role: Aplicación nativa de escritorio para monitoreo de dependencias, releases Docker, CVEs y despliegues aislados.
+
+policy:
+  allow_major: true
+  batch: safe_only
+  ignore_paths:
+    - data/**
+    - docs/**
+
+verify:
+  fast: ruff check backend desktop scripts tests
+  unit: pytest -q
+  python_dir: .
+  idle_timeout: 300
+  heavy: false
+
+security:
+  oci_scan: false
+  block_on: none
+
+release:
+  tag_prefix: v
+  workflow: release-desktop.yml
+  bump_files:
+    - backend/version.py
+  notes: Publica paquetes nativos Windows/Linux y latest.json firmado en GitHub Releases.
+
+deploy:
+  method: none
+
+notes: Aplicación desktop local distribuida mediante GitHub Releases (sin despliegue a servidor).

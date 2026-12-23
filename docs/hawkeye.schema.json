@@ -1,0 +1,911 @@
+{
+  "$defs": {
+    "ComponentGroup": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "components": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2,
+          "title": "Components",
+          "type": "array"
+        },
+        "atomic": {
+          "default": true,
+          "title": "Atomic",
+          "type": "boolean"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "components"
+      ],
+      "title": "ComponentGroup",
+      "type": "object"
+    },
+    "ComponentPin": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Version"
+        },
+        "reason": {
+          "default": "Fijado en .hawkeye.yml",
+          "title": "Reason",
+          "type": "string"
+        },
+        "expires": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expires"
+        }
+      },
+      "title": "ComponentPin",
+      "type": "object"
+    },
+    "ComponentRule": {
+      "additionalProperties": false,
+      "properties": {
+        "extra_test": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Extra Test"
+        },
+        "ports_required": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Ports Required",
+          "type": "array"
+        },
+        "config_overrides": {
+          "items": {
+            "$ref": "#/$defs/ConfigOverrideRef"
+          },
+          "title": "Config Overrides",
+          "type": "array"
+        },
+        "digest": {
+          "default": "auto",
+          "enum": [
+            "auto",
+            "preserve",
+            "off"
+          ],
+          "title": "Digest",
+          "type": "string"
+        },
+        "upstream_github": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Upstream Github"
+        },
+        "eol_product": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Eol Product"
+        },
+        "pin": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ComponentPin"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        }
+      },
+      "title": "ComponentRule",
+      "type": "object"
+    },
+    "ConfigOverrideRef": {
+      "additionalProperties": false,
+      "properties": {
+        "local": {
+          "title": "Local",
+          "type": "string"
+        },
+        "upstream": {
+          "title": "Upstream",
+          "type": "string"
+        }
+      },
+      "required": [
+        "local",
+        "upstream"
+      ],
+      "title": "ConfigOverrideRef",
+      "type": "object"
+    },
+    "DeployConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "target": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target"
+        },
+        "method": {
+          "default": "manual",
+          "enum": [
+            "ssh_compose",
+            "ssh_docker_load",
+            "github_release",
+            "manual",
+            "none"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "remote_dir": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Remote Dir"
+        },
+        "sync": {
+          "default": "git_pull",
+          "enum": [
+            "git_pull",
+            "rsync",
+            "none"
+          ],
+          "title": "Sync",
+          "type": "string"
+        },
+        "sync_paths": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Sync Paths",
+          "type": "array"
+        },
+        "compose_files": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Compose Files",
+          "type": "array"
+        },
+        "build": {
+          "default": "auto",
+          "enum": [
+            "auto",
+            "always",
+            "never"
+          ],
+          "title": "Build",
+          "type": "string"
+        },
+        "env_file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Env File"
+        },
+        "env_files": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Env Files",
+          "type": "array"
+        },
+        "compose_profiles": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Compose Profiles",
+          "type": "array"
+        },
+        "image": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Image"
+        },
+        "strip_tag_prefix": {
+          "default": false,
+          "title": "Strip Tag Prefix",
+          "type": "boolean"
+        },
+        "env_image_var": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Env Image Var"
+        },
+        "platform": {
+          "default": "linux/amd64",
+          "title": "Platform",
+          "type": "string"
+        },
+        "pre_backup": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pre Backup"
+        },
+        "pre_command": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pre Command"
+        },
+        "post_command": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Post Command"
+        },
+        "command": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Command"
+        },
+        "wait_workflow": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wait Workflow"
+        },
+        "block_on_migration": {
+          "default": true,
+          "title": "Block On Migration",
+          "type": "boolean"
+        },
+        "min_free_gb": {
+          "default": 2,
+          "minimum": 0,
+          "title": "Min Free Gb",
+          "type": "integer"
+        },
+        "post_checks": {
+          "items": {
+            "$ref": "#/$defs/PostDeployCheck"
+          },
+          "title": "Post Checks",
+          "type": "array"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        }
+      },
+      "title": "DeployConfig",
+      "type": "object"
+    },
+    "DownstreamRef": {
+      "additionalProperties": false,
+      "properties": {
+        "repo": {
+          "title": "Repo",
+          "type": "string"
+        },
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "var": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Var"
+        }
+      },
+      "required": [
+        "repo",
+        "file"
+      ],
+      "title": "DownstreamRef",
+      "type": "object"
+    },
+    "IgnoredCveRule": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "component": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Component"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "expires": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expires"
+        }
+      },
+      "required": [
+        "id",
+        "reason"
+      ],
+      "title": "IgnoredCveRule",
+      "type": "object"
+    },
+    "MigrationRule": {
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "title": "Component",
+          "type": "string"
+        },
+        "trigger": {
+          "default": "major",
+          "enum": [
+            "major",
+            "minor",
+            "any"
+          ],
+          "title": "Trigger",
+          "type": "string"
+        },
+        "strategy": {
+          "anyOf": [
+            {
+              "enum": [
+                "pg_dumpall_restore",
+                "volume_upgrade_smoke"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Strategy"
+        },
+        "extensions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Extensions",
+          "type": "array"
+        },
+        "test": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Test"
+        },
+        "rollback_test": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rollback Test"
+        },
+        "runbook": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Runbook"
+        },
+        "requires_downtime": {
+          "default": true,
+          "title": "Requires Downtime",
+          "type": "boolean"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        }
+      },
+      "required": [
+        "component"
+      ],
+      "title": "MigrationRule",
+      "type": "object"
+    },
+    "PolicyConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "allow_major": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ],
+          "default": true,
+          "title": "Allow Major"
+        },
+        "lts_only": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Lts Only",
+          "type": "array"
+        },
+        "cooldown_days": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Cooldown Days",
+          "type": "integer"
+        },
+        "batch": {
+          "default": "safe_only",
+          "enum": [
+            "safe_only",
+            "patch_only",
+            "by_ecosystem",
+            "disabled"
+          ],
+          "title": "Batch",
+          "type": "string"
+        },
+        "ignore_paths": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Ignore Paths",
+          "type": "array"
+        }
+      },
+      "title": "PolicyConfig",
+      "type": "object"
+    },
+    "PostDeployCheck": {
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "title": "Url",
+          "type": "string"
+        },
+        "expect_status": {
+          "default": 200,
+          "title": "Expect Status",
+          "type": "integer"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "title": "PostDeployCheck",
+      "type": "object"
+    },
+    "ReleaseConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "tag_prefix": {
+          "default": "v",
+          "title": "Tag Prefix",
+          "type": "string"
+        },
+        "workflow": {
+          "default": "release.yml",
+          "title": "Workflow",
+          "type": "string"
+        },
+        "bump_files": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Bump Files",
+          "type": "array"
+        },
+        "downstream": {
+          "items": {
+            "$ref": "#/$defs/DownstreamRef"
+          },
+          "title": "Downstream",
+          "type": "array"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        }
+      },
+      "title": "ReleaseConfig",
+      "type": "object"
+    },
+    "SecurityConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "oci_scan": {
+          "default": false,
+          "title": "Oci Scan",
+          "type": "boolean"
+        },
+        "block_on": {
+          "default": "none",
+          "enum": [
+            "none",
+            "critical",
+            "high"
+          ],
+          "title": "Block On",
+          "type": "string"
+        },
+        "ignore_cves": {
+          "items": {
+            "$ref": "#/$defs/IgnoredCveRule"
+          },
+          "title": "Ignore Cves",
+          "type": "array"
+        }
+      },
+      "title": "SecurityConfig",
+      "type": "object"
+    },
+    "SeedFileRule": {
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "title": "From",
+          "type": "string"
+        },
+        "to": {
+          "title": "To",
+          "type": "string"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "title": "SeedFileRule",
+      "type": "object"
+    },
+    "VerifyConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "seed_files": {
+          "items": {
+            "$ref": "#/$defs/SeedFileRule"
+          },
+          "title": "Seed Files",
+          "type": "array"
+        },
+        "fast": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fast"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "docker_update": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Docker Update"
+        },
+        "build_dockerfiles": {
+          "default": "auto",
+          "enum": [
+            "auto",
+            "always",
+            "never"
+          ],
+          "title": "Build Dockerfiles",
+          "type": "string"
+        },
+        "relock_command": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Relock Command"
+        },
+        "python_dir": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Python Dir"
+        },
+        "node_dirs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Node Dirs",
+          "type": "array"
+        },
+        "idle_timeout": {
+          "default": 600,
+          "minimum": 30,
+          "title": "Idle Timeout",
+          "type": "integer"
+        },
+        "heavy": {
+          "default": false,
+          "title": "Heavy",
+          "type": "boolean"
+        },
+        "skip": {
+          "default": false,
+          "title": "Skip",
+          "type": "boolean"
+        }
+      },
+      "title": "VerifyConfig",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Strict schema for .hawkeye.yml version 2 (single source of truth per repository).",
+  "properties": {
+    "version": {
+      "const": 2,
+      "default": 2,
+      "title": "Version",
+      "type": "integer"
+    },
+    "name": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Name"
+    },
+    "role": {
+      "default": "",
+      "title": "Role",
+      "type": "string"
+    },
+    "policy": {
+      "$ref": "#/$defs/PolicyConfig"
+    },
+    "verify": {
+      "$ref": "#/$defs/VerifyConfig"
+    },
+    "groups": {
+      "items": {
+        "$ref": "#/$defs/ComponentGroup"
+      },
+      "title": "Groups",
+      "type": "array"
+    },
+    "components": {
+      "additionalProperties": {
+        "$ref": "#/$defs/ComponentRule"
+      },
+      "title": "Components",
+      "type": "object"
+    },
+    "migrations": {
+      "items": {
+        "$ref": "#/$defs/MigrationRule"
+      },
+      "title": "Migrations",
+      "type": "array"
+    },
+    "security": {
+      "$ref": "#/$defs/SecurityConfig"
+    },
+    "release": {
+      "$ref": "#/$defs/ReleaseConfig"
+    },
+    "deploy": {
+      "$ref": "#/$defs/DeployConfig"
+    },
+    "pinned": {
+      "items": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "type": "object"
+      },
+      "title": "Pinned",
+      "type": "array"
+    },
+    "notes": {
+      "default": "",
+      "title": "Notes",
+      "type": "string"
+    }
+  },
+  "title": "Hawkeye Repository Contract (.hawkeye.yml v2)",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

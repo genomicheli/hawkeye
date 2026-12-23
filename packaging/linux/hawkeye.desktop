@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Hawkeye
+GenericName=Monitor de dependencias y releases
+Comment=Monitor nativo de dependencias, imágenes Docker, CVEs y despliegues aislados
+Exec=/usr/bin/hawkeye-desktop
+Icon=hawkeye
+Terminal=false
+Categories=Development;Security;
+StartupNotify=true
+StartupWMClass=hawkeye

@@ -1,0 +1,9 @@
+{
+  "channel": "stable",
+  "github_repo": "genomicheli/hawkeye",
+  "manifest_url": "https://github.com/genomicheli/hawkeye/releases/latest/download/latest.json",
+  "min_supported_version": "2.0.0",
+  "trusted_public_keys": {
+    "hawkeye-release-ed25519-1": "ceea4ef6e09df6807e6c557d7a7dae9b7106aeb8679ba057bf6ff53387bd8fce"
+  }
+}

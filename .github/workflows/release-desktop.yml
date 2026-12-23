@@ -1,0 +1,254 @@
+name: Release Desktop Packages (Windows & Linux)
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versión a publicar (ej. 2.1.0, sin 'v')"
+        required: true
+        type: string
+      min_supported_version:
+        description: "Versión mínima permitida (bloquea clientes más viejos incluso offline si ya la cachearon)"
+        required: true
+        default: "2.0.0"
+        type: string
+      notes:
+        description: "Notas breves de la actualización"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  prepare-meta:
+    name: Resolver versión y ejecutar tests multiplataforma
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      tag: ${{ steps.meta.outputs.tag }}
+      min_supported: ${{ steps.meta.outputs.min_supported }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.14"
+
+      - name: Resolver y validar metadatos SemVer del release
+        id: meta
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_MIN_SUPPORTED: ${{ inputs.min_supported_version }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from backend.updater import parse_semver_key
+          from backend.version import load_embedded_update_config
+
+          if os.environ.get("EVENT_NAME") == "workflow_dispatch":
+              ver = (os.environ.get("INPUT_VERSION") or "").strip().lstrip("v")
+              min_ver = (os.environ.get("INPUT_MIN_SUPPORTED") or "").strip().lstrip("v")
+          else:
+              ver = (os.environ.get("GITHUB_REF_NAME") or "").strip().lstrip("v")
+              min_ver = str(load_embedded_update_config()["min_supported_version"]).strip().lstrip("v")
+
+          parse_semver_key(ver)
+          parse_semver_key(min_ver)
+
+          gh_out = Path(os.environ["GITHUB_OUTPUT"])
+          with gh_out.open("a", encoding="utf-8") as fh:
+              fh.write(f"version={ver}\n")
+              fh.write(f"tag=v{ver}\n")
+              fh.write(f"min_supported={min_ver}\n")
+          PY
+
+      - name: Instalar dependencias y correr suite de tests Python
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install -r requirements-dev.txt
+          ruff check backend desktop scripts tests
+          pytest -q
+
+  build-windows:
+    name: Empaquetar Windows (x86_64 .exe + .zip)
+    needs: prepare-meta
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.14"
+
+      - name: Sincronizar APP_VERSION y repo del canal de updates
+        shell: pwsh
+        env:
+          TARGET_VER: ${{ needs.prepare-meta.outputs.version }}
+          TARGET_MIN_VER: ${{ needs.prepare-meta.outputs.min_supported }}
+          TARGET_REPO: ${{ github.repository }}
+        run: |
+          @'
+          import json, os, pathlib, re
+          ver = os.environ["TARGET_VER"]
+          min_v = os.environ["TARGET_MIN_VER"]
+          repo = os.environ["TARGET_REPO"]
+          vp = pathlib.Path("backend/version.py")
+          txt = vp.read_text(encoding="utf-8")
+          txt = re.sub(r'APP_VERSION = "[^"]+"', f'APP_VERSION = "{ver}"', txt)
+          txt = re.sub(r'MIN_SUPPORTED_VERSION = "[^"]+"', f'MIN_SUPPORTED_VERSION = "{min_v}"', txt)
+          vp.write_text(txt, encoding="utf-8")
+          cp = pathlib.Path("packaging/update_config.json")
+          cfg = json.loads(cp.read_text(encoding="utf-8"))
+          if not cfg.get("github_repo"):
+              cfg["github_repo"] = repo
+          if not cfg.get("manifest_url"):
+              cfg["manifest_url"] = f"https://github.com/{repo}/releases/latest/download/latest.json"
+          cfg["min_supported_version"] = min_v
+          cp.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+          '@ | python -
+
+      - name: Instalar dependencias y correr tests de actualización en Windows nativo
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-desktop.txt -r requirements-dev.txt
+          pytest -q tests/test_updater_and_platform.py
+
+      - name: Compilar Hawkeye-Setup-win64.exe y hawkeye-windows-x86_64.zip
+        shell: pwsh
+        run: .\packaging\windows\build_windows.ps1
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-packages
+          path: |
+            dist/packages/Hawkeye-Setup-win64.exe
+            dist/packages/hawkeye-windows-x86_64.zip
+          if-no-files-found: error
+
+  build-linux:
+    name: Empaquetar Linux (x86_64 .deb + .tar.gz)
+    needs: prepare-meta
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Instalar librerías de sistema (Tk + WebKitGTK / GI)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-tk python3-gi gir1.2-webkit2-4.1 dpkg-dev
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.14"
+
+      - name: Sincronizar APP_VERSION y repo del canal de updates
+        env:
+          TARGET_VER: ${{ needs.prepare-meta.outputs.version }}
+          TARGET_MIN_VER: ${{ needs.prepare-meta.outputs.min_supported }}
+          TARGET_REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          ver = os.environ["TARGET_VER"]
+          min_v = os.environ["TARGET_MIN_VER"]
+          repo = os.environ["TARGET_REPO"]
+          vp = pathlib.Path("backend/version.py")
+          txt = vp.read_text(encoding="utf-8")
+          txt = re.sub(r'APP_VERSION = "[^"]+"', f'APP_VERSION = "{ver}"', txt)
+          txt = re.sub(r'MIN_SUPPORTED_VERSION = "[^"]+"', f'MIN_SUPPORTED_VERSION = "{min_v}"', txt)
+          vp.write_text(txt, encoding="utf-8")
+          cp = pathlib.Path("packaging/update_config.json")
+          cfg = json.loads(cp.read_text(encoding="utf-8"))
+          if not cfg.get("github_repo"):
+              cfg["github_repo"] = repo
+          if not cfg.get("manifest_url"):
+              cfg["manifest_url"] = f"https://github.com/{repo}/releases/latest/download/latest.json"
+          cfg["min_supported_version"] = min_v
+          cp.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+          PY
+
+      - name: Instalar dependencias Python y empaquetar Linux
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install -r requirements-desktop.txt
+          chmod +x packaging/linux/build_linux.sh
+          ./packaging/linux/build_linux.sh
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: linux-packages
+          path: |
+            dist/packages/hawkeye-desktop_*_amd64.deb
+            dist/packages/hawkeye-linux-x86_64.tar.gz
+          if-no-files-found: error
+
+  publish-release:
+    name: Firmar latest.json (Ed25519) y publicar GitHub Release
+    needs: [prepare-meta, build-windows, build-linux]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.14"
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: windows-packages
+          path: dist/release
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: linux-packages
+          path: dist/release
+
+      - name: Firmar y verificar manifiesto latest.json con Ed25519
+        env:
+          HAWKEYE_SIGNING_PRIVATE_KEY: ${{ secrets.HAWKEYE_SIGNING_PRIVATE_KEY }}
+          RELEASE_TAG: ${{ needs.prepare-meta.outputs.tag }}
+          RELEASE_VER: ${{ needs.prepare-meta.outputs.version }}
+          RELEASE_MIN_VER: ${{ needs.prepare-meta.outputs.min_supported }}
+          RELEASE_NOTES: ${{ inputs.notes }}
+          TARGET_REPO: ${{ github.repository }}
+        run: |
+          BASE_URL="https://github.com/${TARGET_REPO}/releases/download/${RELEASE_TAG}"
+          python3 scripts/release_tool.py sign-manifest \
+            --version "${RELEASE_VER}" \
+            --min-supported-version "${RELEASE_MIN_VER}" \
+            --base-download-url "${BASE_URL}" \
+            --windows-asset dist/release/hawkeye-windows-x86_64.zip \
+            --linux-asset dist/release/hawkeye-linux-x86_64.tar.gz \
+            --notes "${RELEASE_NOTES}" \
+            --output dist/release/latest.json
+          python3 scripts/release_tool.py verify-manifest --manifest dist/release/latest.json
+
+      - name: Publicar artefactos y latest.json en GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ needs.prepare-meta.outputs.tag }}
+        run: |
+          if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
+            gh release upload "${RELEASE_TAG}" dist/release/* --clobber
+          else
+            gh release create "${RELEASE_TAG}" dist/release/* \
+              --title "Hawkeye ${RELEASE_TAG}" \
+              --generate-notes
+          fi
