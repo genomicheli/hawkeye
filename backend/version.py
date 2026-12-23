@@ -8,7 +8,7 @@ from typing import Any
 from backend.platform_utils import bundle_root
 
 APP_NAME = "Hawkeye"
-APP_VERSION = "2.0.0"
+APP_VERSION = "2.1.0"
 MIN_SUPPORTED_VERSION = "2.0.0"
 DEFAULT_UPDATE_KEY_ID = "hawkeye-release-ed25519-1"
 
