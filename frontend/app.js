@@ -43,6 +43,7 @@ import {
   uiConfirm,
   uiPrompt,
 } from "./modules/modal.js";
+import { playIntro } from "./modules/intro.js";
 
 /* Attach per-session local CSRF token to all mutating same-origin /api/* calls */
 const _nativeFetch = window.fetch.bind(window);
@@ -5423,6 +5424,29 @@ async function loadVersionBadge() {
     // Non-fatal
   }
 }
+
+function safeBrowserStorage(kind) {
+  try {
+    return window[kind];
+  } catch (_err) {
+    return { getItem: () => null, setItem: () => {} };
+  }
+}
+
+// Brand intro animation: plays over the UI and never waits for (or blocks) data loading.
+playIntro({
+  document,
+  localStore: safeBrowserStorage("localStorage"),
+  sessionStore: safeBrowserStorage("sessionStorage"),
+  reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  search: window.location.search,
+  random: Math.random,
+  setTimeout: window.setTimeout.bind(window),
+  logoRect: () => {
+    const logo = document.querySelector(".brand-logo");
+    return logo ? logo.getBoundingClientRect() : null;
+  },
+});
 
 bindEvents();
 loadVersionBadge();

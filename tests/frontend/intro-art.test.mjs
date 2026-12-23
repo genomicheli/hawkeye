@@ -89,3 +89,10 @@ test("single-arrow keyframes exist in intro.css", () => {
     assert.ok(css.includes(needle), needle);
   }
 });
+
+test("every variant leaves a paper disc for the face to sit on", () => {
+  for (const v of INTRO_VARIANTS) {
+    assert.equal((introStageMarkup(v).match(/class="intro-disc"/g) || []).length, 1, v);
+    assert.ok(css.includes(`.intro-${v} .intro-disc`), v);
+  }
+});

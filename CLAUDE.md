@@ -83,6 +83,7 @@ Cualquier cambio en `frontend/` debe conservar 100/100 en todas estas reglas:
 - **Cero emojis** en toda la interfaz; usar el logo oficial en `frontend/assets/hawkeye-logo.png` y `frontend/assets/favicon.ico`.
 - **UX y layout:** máximo 2 botones CTA por sección; targets táctiles ≥ 44px en mobile; `body.drawer-open { overflow: hidden; }` para que el scroll del fondo no bloquee el drawer lateral. La barra inferior fija `#jobsDock` (`Hilos en ejecución`) permanece visible en toda la app (sin `box-shadow`, borde superior plano) y muestra la última línea de log en vivo vía SSE `job_log`.
 - **Selección en tablas:** no agregar checkbox de "seleccionar todos" en los encabezados de tabla; mantener solo el botón superior `Probar todas (N)` y checkboxes individuales por fila.
+- **Animación de entrada:** vive en `frontend/modules/intro*.js` e `frontend/intro.css` (tres variantes `arrows`, `hawk-eye`, `single-arrow`, en rotación aleatoria). Usa solo morado/papel/tinta, sin gradientes ni sombras, nunca espera ni bloquea la carga de datos, se salta con clic o tecla y respeta `prefers-reduced-motion`. Se fuerza una variante con `?intro=<variante>`. Cualquier variante nueva debe reutilizar los símbolos y el cierre comunes de `intro-art.js`.
 
 ## Tests
 

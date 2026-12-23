@@ -41,6 +41,9 @@ export function introSymbolsSvg() {
   );
 }
 
+/** Outer ring left behind when the bullseye dissolves: the paper disc the face sits on. */
+const DISC = `<circle class="intro-disc" cx="200" cy="200" r="${INTRO_RING_RADII[0]}" fill="${INTRO_COLORS.paper}" stroke="${INTRO_COLORS.ink}" stroke-width="${STROKE}"/>`;
+
 const BULLSEYE_USE = `<use class="intro-bullseye" href="#intro-bullseye" width="400" height="400"/>`;
 
 /** Variant A: tip positions (stage units) and approach angles of the three arrows. */
@@ -54,7 +57,7 @@ function arrowsContent() {
   const arrows = ARROWS_A.map(
     ({ tip, angle }, i) =>
       `<g class="ia-arrow ia-arrow-${i + 1}" transform="translate(${tip[0]} ${tip[1]}) rotate(${angle})">` +
-      `<g class="ia-fly"><use href="#intro-arrow" x="-119" y="-10.7" width="120" height="21.4"/></g></g>`,
+      `<g class="ia-fly"><use href="#intro-arrow" x="-178" y="-16" width="180" height="32"/></g></g>`,
   ).join("");
   return `<g class="ia-art">${BULLSEYE_USE}${arrows}</g>`;
 }
@@ -83,7 +86,7 @@ function singleArrowContent() {
   return (
     `<g class="ic-art">${BULLSEYE_USE}` +
     `<g class="ic-arrow" transform="translate(200 200)"><g class="ic-fly">` +
-    `<use href="#intro-arrow" x="-119" y="-10.7" width="120" height="21.4"/></g></g></g>` +
+    `<use href="#intro-arrow" x="-178" y="-16" width="180" height="32"/></g></g></g>` +
     `<circle class="ic-ripple" cx="200" cy="200" r="10" fill="none" stroke="${INTRO_COLORS.paper}" stroke-width="4"/>`
   );
 }
@@ -98,7 +101,7 @@ const VARIANT_CONTENT = {
 export function introStageMarkup(variant) {
   if (!INTRO_VARIANTS.includes(variant)) throw new Error(`Unknown intro variant: ${variant}`);
   return (
-    `<svg class="intro-stage" viewBox="0 0 400 400" aria-hidden="true">${VARIANT_CONTENT[variant]()}</svg>` +
+    `<svg class="intro-stage" viewBox="0 0 400 400" aria-hidden="true">${DISC}${VARIANT_CONTENT[variant]()}</svg>` +
     `<img class="intro-face" src="/static/assets/hawkeye-logo.png" alt="" width="200" height="200"/>` +
     `<p class="intro-wordmark">HAWKEYE</p>`
   );

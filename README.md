@@ -22,6 +22,7 @@ Todo corre en tu máquina: no hay servidor, cuenta ni telemetría. Las consultas
   - Si la verificación pasa, elegís **Guardar commit**, **Abrir PR** (vía `gh`) o **Descartar**. Desde la app también podés ver el estado del CI del PR y mergearlo (bloqueado si el CI falla o hay conflictos).
   - Migraciones stateful (PostgreSQL, MySQL, MongoDB, RabbitMQ, etc.) se marcan como riesgosas y se pueden ensayar con un dump/restore en contenedores efímeros antes de abrir el PR.
 - **Despliegue y release manuales (opcional):** por repositorio podés declarar cómo desplegar (`ssh_compose`, `ssh_docker_load`, `github_release` o un comando propio). Nunca se ejecuta solo: exige confirmar el nombre del destino, admite `dry_run`, hace preflight y valida `post_checks` HTTP al terminar.
+- **Animación de entrada:** al abrir la app rota al azar entre tres animaciones de marca (flechas y diana, mirada de halcón, una flecha). Se salta con un clic o una tecla y respeta la preferencia de reducción de movimiento. En desarrollo, `?intro=arrows`, `?intro=hawk-eye` o `?intro=single-arrow` fuerza una.
 - **Tiempo real:** stream SSE, observador de archivos (`watchdog`) y re-escaneo periódico configurable.
 
 ## Instalación (usuarios)

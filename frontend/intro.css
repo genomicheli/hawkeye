@@ -39,6 +39,10 @@ body.intro-active .brand-logo {
   overflow: visible;
 }
 
+.intro-disc {
+  opacity: 0;
+}
+
 .intro-face {
   grid-area: 1 / 1;
   width: min(40vmin, 200px);
@@ -88,7 +92,16 @@ body.intro-active .brand-logo {
 }
 
 .intro-overlay.is-static .intro-stage {
+  opacity: 1;
+  animation: none;
+}
+
+.intro-overlay.is-static .intro-stage > :not(.intro-disc) {
   display: none;
+}
+
+.intro-overlay.is-static .intro-disc {
+  opacity: 1;
 }
 
 /* ---------- Variant A: arrows and bullseye (2050ms play + handoff) ---------- */
@@ -121,6 +134,10 @@ body.intro-active .brand-logo {
 
 .intro-arrows .ia-arrow-3 .ia-fly {
   animation-delay: 900ms;
+}
+
+.intro-arrows .intro-disc {
+  animation: ia-word 100ms linear 1450ms both;
 }
 
 .intro-arrows .intro-face {
@@ -256,6 +273,10 @@ body.intro-active .brand-logo {
   animation: ib-close 300ms var(--intro-ease) 700ms both;
 }
 
+.intro-hawk-eye .intro-disc {
+  animation: ia-word 100ms linear 950ms both;
+}
+
 .intro-hawk-eye .intro-face {
   animation: ib-face 350ms var(--intro-ease) 1000ms both;
 }
@@ -352,6 +373,10 @@ body.intro-active .brand-logo {
   transform-origin: center;
   vector-effect: non-scaling-stroke;
   animation: ic-ripple 350ms var(--intro-ease) 250ms both;
+}
+
+.intro-single-arrow .intro-disc {
+  animation: ia-word 50ms linear 250ms both;
 }
 
 .intro-single-arrow .intro-face {
