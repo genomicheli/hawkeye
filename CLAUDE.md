@@ -20,6 +20,7 @@ make test                        # ruff check backend desktop scripts tests + py
 make test-frontend               # node --check + node --test en node:22-alpine (Docker)
 make lint                        # solo ruff
 make run                         # ./run.sh (http://127.0.0.1:8787)
+scripts/dev-service.sh install   # servicio systemd de usuario (hawkeye-dev.service); restart|status|logs|uninstall
 ./hawkeye-cli validate --all     # valida los contratos .hawkeye.yml v2 de todos los workspaces
 ./hawkeye-cli schema             # regenera docs/hawkeye.schema.json
 python3 scripts/release_tool.py keygen|sign-manifest|verify-manifest   # claves y firma de latest.json

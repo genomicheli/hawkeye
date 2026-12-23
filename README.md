@@ -57,6 +57,8 @@ python3 -m venv .venv
 ./run.sh            # servidor en http://127.0.0.1:8787, para abrir en el navegador
 ```
 
+Para dejarlo siempre disponible en Linux como servicio de usuario de systemd (arranca con tu sesión y se reinicia si falla): `scripts/dev-service.sh install` (también `restart`, `status`, `logs` y `uninstall`). Tras cambiar código del backend, `restart`; el frontend se actualiza recargando la página.
+
 Para correr la ventana nativa en desarrollo, instalá además `requirements-desktop.txt` y ejecutá `python -m desktop.launcher`.
 
 ```bash
