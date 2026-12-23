@@ -76,6 +76,7 @@ from backend.executor_deploy import (
 from backend.executor_deploy import (
     parse_remote_deploy_probe as parse_remote_deploy_probe,
 )
+from backend.executor_deploy import ssh_failure_hint
 from backend.executor_deploy import (
     suggest_next_semver_tags as suggest_next_semver_tags,
 )
@@ -2806,6 +2807,9 @@ class UpdateExecutor:
                 return
             if rc != 0:
                 job.exit_code = rc
+                hint = ssh_failure_hint("\n".join(job.logs[-40:]), str(job.deploy_target or contract.deploy.target))
+                if hint:
+                    self._append_log(job, f"[hawkeye-deploy] Sugerencia: {hint}")
                 raise RuntimeError(f"Paso '{label}' falló con exit code {rc}.")
 
         if not job.dry_run and contract.deploy.post_checks:

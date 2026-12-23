@@ -21,6 +21,9 @@ Type=simple
 WorkingDirectory=$REPO
 ExecStart=$REPO/run.sh
 Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+# El agente SSH de la sesión (GNOME Keyring) ofrece todas las claves antes que la del host y los
+# servidores cortan con "Too many authentication failures". Se usan las IdentityFile de ~/.ssh/config.
+UnsetEnvironment=SSH_AUTH_SOCK
 Restart=on-failure
 RestartSec=2
 

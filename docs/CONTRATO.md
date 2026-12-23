@@ -109,3 +109,7 @@ En `version: 2`, todas las secciones usan `extra="forbid"`: cualquier clave mal 
 - Solo ejecuta **1 job a la vez** (cola FIFO) en `/tmp/hawkeye-worktrees/<job-id>`.
 - Todos los placeholders (`{service}`, `{tag}`, `{from}`, `{to}`, `{image}`) se escapan con `shlex.quote`.
 - Si los tests pasan, vos decidís desde la UI si **guardar el commit**, **abrir PR en GitHub** (con checklist automático de downstream/post-deploy) o **descartar**.
+
+## Solución de problemas del despliegue por SSH
+
+Si el preflight falla con `Too many authentication failures`, el agente SSH ofreció demasiadas claves antes de la del host y el servidor cortó la conexión. Agregá `IdentitiesOnly yes` al bloque `Host` correspondiente de `~/.ssh/config` (junto a su `IdentityFile`). Hawkeye muestra esta sugerencia en el log del hilo cuando detecta el error.

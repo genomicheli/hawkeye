@@ -803,3 +803,51 @@ def test_ssh_compose_auto_build_flag(tmp_path: Path):
 
 
 
+
+
+def test_ssh_failure_hint_detects_too_many_authentication_failures():
+    from backend.executor_deploy import ssh_failure_hint
+
+    out = "Received disconnect from 10.0.0.5 port 22:2: Too many authentication failures\nDisconnected"
+    hint = ssh_failure_hint(out, "prod-srv-01")
+    assert hint is not None
+    assert "IdentitiesOnly yes" in hint
+    assert "prod-srv-01" in hint
+    assert ssh_failure_hint("Permission denied (publickey).", "prod-srv-01") is None
+    assert ssh_failure_hint("", "prod-srv-01") is None
+
+
+async def test_failed_deploy_step_logs_ssh_hint(tmp_path: Path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / ".hawkeye.yml").write_text(
+        """version: 2
+name: demo
+deploy:
+  target: local
+  method: manual
+  command: 'echo "Received disconnect from 10.0.0.5 port 22:2: Too many authentication failures" >&2; exit 255'
+""",
+        encoding="utf-8",
+    )
+    ex = _make_executor(tmp_path)
+    src = ExecutionJob(
+        id="j-ssh",
+        kind="update_batch",
+        project="demo",
+        repo_path=str(repo),
+        component="Lote (1): nginx",
+        status="merged",
+        commit_hash="deadbee",
+        pr_url="https://github.com/example/demo/pull/7",
+        logs=[],
+        created_at="2026-12-23T00:00:00Z",
+    )
+    ex.jobs[src.id] = src
+    job = ex.enqueue_deploy(
+        project="demo", subproject=None, repo_path=repo, confirm_target="local", dry_run=False, source_job_id="j-ssh"
+    )
+    await ex._run_job(job)
+    assert job.status == "deploy_failed"
+    text = "\n".join(job.logs)
+    assert "Sugerencia" in text and "IdentitiesOnly yes" in text

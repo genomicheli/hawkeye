@@ -45,6 +45,17 @@ async def _run_capture(
     return proc.returncode or 0, out.decode("utf-8", errors="replace").strip()
 
 
+def ssh_failure_hint(output: str, target: str) -> str | None:
+    """Explain a known SSH failure found in a failed step's output (None if not recognised)."""
+    if "Too many authentication failures" in (output or ""):
+        return (
+            f"El servidor cortó la conexión porque el agente SSH ofreció demasiadas claves antes de la correcta. "
+            f"Agregá `IdentitiesOnly yes` al bloque `Host {target}` de ~/.ssh/config (o quitá claves del agente) "
+            f"y reintentá el despliegue."
+        )
+    return None
+
+
 def suggest_next_semver_tags(latest: str | None, prefix: str = "v") -> dict[str, str]:
     """Compute sequential next patch/minor/major SemVer tags from the latest tag."""
     if latest:
