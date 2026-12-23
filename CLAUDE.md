@@ -20,6 +20,7 @@ make test                        # ruff check backend desktop scripts tests + py
 make test-frontend               # node --check + node --test en node:22-alpine (Docker)
 make lint                        # solo ruff
 make run                         # ./run.sh (http://127.0.0.1:8787)
+scripts/dev-service.sh install   # servicio systemd de usuario (hawkeye-dev.service); restart|status|logs|uninstall
 ./hawkeye-cli validate --all     # valida los contratos .hawkeye.yml v2 de todos los workspaces
 ./hawkeye-cli schema             # regenera docs/hawkeye.schema.json
 python3 scripts/release_tool.py keygen|sign-manifest|verify-manifest   # claves y firma de latest.json
@@ -83,6 +84,7 @@ Cualquier cambio en `frontend/` debe conservar 100/100 en todas estas reglas:
 - **Cero emojis** en toda la interfaz; usar el logo oficial en `frontend/assets/hawkeye-logo.png` y `frontend/assets/favicon.ico`.
 - **UX y layout:** máximo 2 botones CTA por sección; targets táctiles ≥ 44px en mobile; `body.drawer-open { overflow: hidden; }` para que el scroll del fondo no bloquee el drawer lateral. La barra inferior fija `#jobsDock` (`Hilos en ejecución`) permanece visible en toda la app (sin `box-shadow`, borde superior plano) y muestra la última línea de log en vivo vía SSE `job_log`.
 - **Selección en tablas:** no agregar checkbox de "seleccionar todos" en los encabezados de tabla; mantener solo el botón superior `Probar todas (N)` y checkboxes individuales por fila.
+- **Animación de entrada:** vive en `frontend/modules/intro*.js`, `frontend/intro.css` e `frontend/intro-boot.js` (script clásico que oculta la página hasta que monta el overlay, con red de seguridad de 3 s) (tres variantes `arrows`, `hawk-eye`, `single-arrow`, en rotación aleatoria). Usa solo morado/papel/tinta, sin gradientes ni sombras, nunca espera ni bloquea la carga de datos, se salta con clic o tecla y respeta `prefers-reduced-motion`. Se fuerza una variante con `?intro=<variante>`. Cualquier variante nueva debe reutilizar los símbolos y el cierre comunes de `intro-art.js`.
 
 ## Tests
 

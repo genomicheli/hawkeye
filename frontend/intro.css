@@ -1,0 +1,430 @@
+/* Intro animation: shared art system. Palette: purple #6B238F, paper #F7F6F2, ink #141517. Flat. */
+
+:root {
+  --intro-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --intro-handoff: 450ms;
+}
+
+/* Set by intro-boot.js before first paint; cleared by playIntro (or after 3s as a safety net). */
+html.intro-pending {
+  background: #6b238f;
+}
+
+html.intro-pending body {
+  visibility: hidden;
+}
+
+body.intro-active {
+  overflow: hidden;
+}
+
+body.intro-active .brand-logo {
+  visibility: hidden;
+}
+
+.intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: #6b238f;
+  transition: background-color var(--intro-handoff) var(--intro-ease);
+}
+
+.intro-overlay.is-closing {
+  background-color: transparent;
+  pointer-events: none;
+}
+
+.intro-symbols {
+  position: absolute;
+}
+
+.intro-stage {
+  grid-area: 1 / 1;
+  width: min(70vmin, 400px);
+  height: min(70vmin, 400px);
+  overflow: visible;
+}
+
+.intro-disc {
+  opacity: 0;
+}
+
+.intro-face {
+  grid-area: 1 / 1;
+  width: min(40vmin, 200px);
+  height: auto;
+  opacity: 0;
+  transform-origin: center;
+}
+
+.intro-overlay.is-closing .intro-face {
+  transition: transform var(--intro-handoff) var(--intro-ease);
+}
+
+.intro-wordmark {
+  grid-area: 1 / 1;
+  align-self: end;
+  margin: 0 0 14vh;
+  font-family: "Newsreader", Georgia, "Times New Roman", serif;
+  font-size: clamp(1.25rem, 4vmin, 2rem);
+  letter-spacing: 0.18em;
+  color: #f7f6f2;
+  opacity: 0;
+}
+
+.intro-overlay.is-closing .intro-wordmark {
+  animation: none;
+  opacity: 0;
+  transition: opacity 150ms linear;
+}
+
+/* On close the face is always fully shown and the stage steps aside. */
+.intro-overlay.is-closing .intro-face {
+  animation: none;
+  opacity: 1;
+  scale: 1;
+}
+
+.intro-overlay.is-closing .intro-stage {
+  animation: none;
+  opacity: 0;
+  transition: opacity 150ms linear;
+}
+
+/* Reduced motion: only the logo on purple, no movement. */
+.intro-overlay.is-static .intro-face,
+.intro-overlay.is-static .intro-wordmark {
+  opacity: 1;
+}
+
+.intro-overlay.is-static .intro-stage {
+  opacity: 1;
+  animation: none;
+}
+
+.intro-overlay.is-static .intro-stage > :not(.intro-disc) {
+  display: none;
+}
+
+.intro-overlay.is-static .intro-disc {
+  opacity: 1;
+}
+
+/* ---------- Variant A: arrows and bullseye (2050ms play + handoff) ---------- */
+
+.intro-arrows .intro-stage {
+  animation: ia-shake 2050ms linear both;
+}
+
+.intro-arrows .ia-art {
+  animation: ia-art-out 250ms linear 1500ms both;
+}
+
+.intro-arrows .intro-bullseye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ia-pop 300ms var(--intro-ease) 100ms both;
+}
+
+.intro-arrows .ia-fly {
+  animation: ia-fly 250ms var(--intro-ease) both;
+}
+
+.intro-arrows .ia-arrow-1 .ia-fly {
+  animation-delay: 200ms;
+}
+
+.intro-arrows .ia-arrow-2 .ia-fly {
+  animation-delay: 550ms;
+}
+
+.intro-arrows .ia-arrow-3 .ia-fly {
+  animation-delay: 900ms;
+}
+
+.intro-arrows .intro-disc {
+  animation: ia-word 100ms linear 1450ms both;
+}
+
+.intro-arrows .intro-face {
+  animation: ia-face 350ms var(--intro-ease) 1550ms both;
+}
+
+.intro-arrows .intro-wordmark {
+  animation: ia-word 350ms linear 1650ms both;
+}
+
+@keyframes ia-pop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes ia-fly {
+  from {
+    opacity: 0;
+    transform: translateX(-320px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Impacts at 450, 800 and 1150ms of 2050ms; each shake lasts 120ms. */
+@keyframes ia-shake {
+  0%,
+  21.95% {
+    translate: 0 0;
+  }
+  23.4% {
+    translate: 3px -2px;
+  }
+  24.9% {
+    translate: -3px 2px;
+  }
+  27.8% {
+    translate: 0 0;
+  }
+  39.02% {
+    translate: 0 0;
+  }
+  40.5% {
+    translate: 3px 2px;
+  }
+  42% {
+    translate: -3px -2px;
+  }
+  44.9% {
+    translate: 0 0;
+  }
+  56.1% {
+    translate: 0 0;
+  }
+  57.6% {
+    translate: -3px 2px;
+  }
+  59.1% {
+    translate: 3px -2px;
+  }
+  62% {
+    translate: 0 0;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+
+@keyframes ia-art-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes ia-face {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes ia-word {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- Variant B: hawk eye (1350ms play + handoff) ---------- */
+
+.intro-hawk-eye .ib-row {
+  opacity: 0.25;
+}
+
+.intro-hawk-eye .ib-row-4 {
+  opacity: 0.6;
+}
+
+.intro-hawk-eye .ib-grid {
+  animation: ib-grid-out 300ms linear 700ms both;
+}
+
+.intro-hawk-eye .ib-reticle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation:
+    ib-sweep 600ms linear 100ms both,
+    ib-lock 150ms var(--intro-ease) 700ms both,
+    ib-reticle-out 300ms linear 700ms both;
+}
+
+.intro-hawk-eye .ib-art {
+  animation: ib-art-out 250ms linear 1000ms both;
+}
+
+.intro-hawk-eye .intro-bullseye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ib-close 300ms var(--intro-ease) 700ms both;
+}
+
+.intro-hawk-eye .intro-disc {
+  animation: ia-word 100ms linear 950ms both;
+}
+
+.intro-hawk-eye .intro-face {
+  animation: ib-face 350ms var(--intro-ease) 1000ms both;
+}
+
+.intro-hawk-eye .intro-wordmark {
+  animation: ia-word 250ms linear 1100ms both;
+}
+
+/* Discrete jumps from the top-left towards the fourth row. */
+@keyframes ib-sweep {
+  0% {
+    translate: 60px 40px;
+    animation-timing-function: steps(1, end);
+  }
+  25% {
+    translate: 100px 100px;
+    animation-timing-function: steps(1, end);
+  }
+  50% {
+    translate: 150px 150px;
+    animation-timing-function: steps(1, end);
+  }
+  75% {
+    translate: 190px 200px;
+    animation-timing-function: steps(1, end);
+  }
+  100% {
+    translate: 200px 219px;
+  }
+}
+
+@keyframes ib-lock {
+  0%,
+  100% {
+    scale: 1;
+  }
+  50% {
+    scale: 1.15;
+  }
+}
+
+@keyframes ib-reticle-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes ib-grid-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes ib-close {
+  from {
+    opacity: 0;
+    scale: 1.35;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes ib-art-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes ib-face {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* ---------- Variant C: single arrow (450ms play + handoff) ---------- */
+
+.intro-single-arrow .ic-art {
+  animation: ib-art-out 150ms linear 300ms both;
+}
+
+.intro-single-arrow .ic-fly {
+  animation: ic-fly 250ms var(--intro-ease) both;
+}
+
+.intro-single-arrow .ic-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  vector-effect: non-scaling-stroke;
+  animation: ic-ripple 350ms var(--intro-ease) 250ms both;
+}
+
+.intro-single-arrow .intro-disc {
+  animation: ia-word 50ms linear 250ms both;
+}
+
+.intro-single-arrow .intro-face {
+  animation: ic-face 150ms var(--intro-ease) 300ms both;
+}
+
+.intro-single-arrow .intro-wordmark {
+  animation: ia-word 100ms linear 340ms both;
+}
+
+@keyframes ic-fly {
+  from {
+    opacity: 0;
+    transform: translateX(-320px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes ic-ripple {
+  from {
+    opacity: 1;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 40;
+  }
+}
+
+@keyframes ic-face {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}

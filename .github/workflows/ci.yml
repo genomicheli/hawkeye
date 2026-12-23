@@ -39,7 +39,7 @@ jobs:
 
       - name: Check ES modules and run node --test
         run: |
-          for f in frontend/app.js frontend/modules/*.js; do
+          for f in frontend/app.js frontend/intro-boot.js frontend/modules/*.js; do
             node --check "$f"
           done
           node --test tests/frontend/*.test.mjs

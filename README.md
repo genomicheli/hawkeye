@@ -22,6 +22,7 @@ Todo corre en tu máquina: no hay servidor, cuenta ni telemetría. Las consultas
   - Si la verificación pasa, elegís **Guardar commit**, **Abrir PR** (vía `gh`) o **Descartar**. Desde la app también podés ver el estado del CI del PR y mergearlo (bloqueado si el CI falla o hay conflictos).
   - Migraciones stateful (PostgreSQL, MySQL, MongoDB, RabbitMQ, etc.) se marcan como riesgosas y se pueden ensayar con un dump/restore en contenedores efímeros antes de abrir el PR.
 - **Despliegue y release manuales (opcional):** por repositorio podés declarar cómo desplegar (`ssh_compose`, `ssh_docker_load`, `github_release` o un comando propio). Nunca se ejecuta solo: exige confirmar el nombre del destino, admite `dry_run`, hace preflight y valida `post_checks` HTTP al terminar.
+- **Animación de entrada:** al abrir la app rota al azar entre tres animaciones de marca (flechas y diana, mirada de halcón, una flecha). Se salta con un clic o una tecla y respeta la preferencia de reducción de movimiento. En desarrollo, `?intro=arrows`, `?intro=hawk-eye` o `?intro=single-arrow` fuerza una.
 - **Tiempo real:** stream SSE, observador de archivos (`watchdog`) y re-escaneo periódico configurable.
 
 ## Instalación (usuarios)
@@ -55,6 +56,8 @@ python3 -m venv .venv
 ./.venv/bin/pip install -r requirements-dev.txt
 ./run.sh            # servidor en http://127.0.0.1:8787, para abrir en el navegador
 ```
+
+Para dejarlo siempre disponible en Linux como servicio de usuario de systemd (arranca con tu sesión y se reinicia si falla): `scripts/dev-service.sh install` (también `restart`, `status`, `logs` y `uninstall`). Tras cambiar código del backend, `restart`; el frontend se actualiza recargando la página.
 
 Para correr la ventana nativa en desarrollo, instalá además `requirements-desktop.txt` y ejecutá `python -m desktop.launcher`.
 
